@@ -1,0 +1,99 @@
+.main-header {
+  background: #0a0a1a;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 2px solid #c6a43f;
+}
+
+.header-top {
+  background: #c6a43f;
+  padding: 8px 0;
+}
+
+.contact-info-header {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  font-size: 14px;
+  color: #0a0a1a;
+  font-weight: 500;
+  flex-wrap: wrap;
+}
+
+.header-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo-icon {
+  font-size: 40px;
+}
+
+.logo-text h1 {
+  color: #c6a43f;
+  font-size: 1.5rem;
+  letter-spacing: 2px;
+}
+
+.logo-text p {
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.main-nav {
+  display: flex;
+  gap: 25px;
+}
+
+.main-nav a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.main-nav a:hover {
+  color: #c6a43f;
+}
+
+.mobile-menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .main-nav {
+    display: none;
+  }
+  
+  .mobile-menu-btn {
+    display: block;
+  }
+  
+  .contact-info-header {
+    font-size: 10px;
+    gap: 12px;
+  }
+  
+  .logo-text h1 {
+    font-size: 1rem;
+  }
+  
+  .logo-icon {
+    font-size: 30px;
+  }
+}

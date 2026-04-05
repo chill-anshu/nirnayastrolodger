@@ -1,0 +1,36 @@
+:root {
+    /* Modern Theme Colors */
+    --primary: #1B1B3A;      /* Deep Navy */
+    --primary-dark: #12122A;
+    --secondary: #C6A43F;     /* Gold */
+    --secondary-light: #D4B85C;
+    --accent: #E8B86B;
+    
+    /* Neutral Colors */
+    --white: #FFFFFF;
+    --off-white: #F8F9FA;
+    --gray-light: #E9ECEF;
+    --gray: #6C757D;
+    --dark: #212529;
+    
+    /* Typography */
+    --font-primary: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+    
+    /* Spacing */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 2rem;
+    --spacing-lg: 3rem;
+    --spacing-xl: 5rem;
+    
+    /* Border Radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 30px;
+    
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 15px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.1);
+}
