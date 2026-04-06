@@ -6,6 +6,13 @@ function Contact() {
   const formRef = useRef();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [formData, setFormData] = useState({
+    from_name: '', from_phone: '', from_email: '', message: ''
+  });
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -15,12 +22,13 @@ function Contact() {
     try {
       await emailjs.sendForm(
         'service_8uy6x9s',
-        'template_okdfo1s',  // Your working contact template
+        'template_okdfo1s',  // Contact uses its own template
         formRef.current,
         'SU7KtqdgAhbS4lCMH'
       );
       setSubmitStatus('success');
       formRef.current.reset();
+      setFormData({ from_name: '', from_phone: '', from_email: '', message: '' });
       setTimeout(() => setSubmitStatus(null), 5000);
     } catch (error) {
       console.error('Failed:', error);
@@ -90,30 +98,34 @@ function Contact() {
           <div className="contact-form-side">
             <h2>Send a Message</h2>
             <form ref={formRef} onSubmit={handleSubmit} className="contact-form">
-              <div className="form-group">
-                <label>Your Name *</label>
-                <input type="text" name="from_name" required />
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Your Name *</label>
+                  <input type="text" name="from_name" value={formData.from_name} onChange={handleChange} required />
+                </div>
+                <div className="form-group">
+                  <label>Phone Number *</label>
+                  <input type="tel" name="from_phone" value={formData.from_phone} onChange={handleChange} required />
+                </div>
               </div>
-              <div className="form-group">
-                <label>Phone Number *</label>
-                <input type="tel" name="from_phone" required />
-              </div>
+
               <div className="form-group">
                 <label>Email Address</label>
-                <input type="email" name="from_email" />
+                <input type="email" name="from_email" value={formData.from_email} onChange={handleChange} />
               </div>
+
               <div className="form-group">
                 <label>Your Message *</label>
-                <textarea name="message" rows="5" required></textarea>
+                <textarea name="message" rows="5" value={formData.message} onChange={handleChange} required></textarea>
               </div>
-              
+
               {submitStatus === 'success' && (
-                <div className="success-message">✅ Message sent! Pandit Ji will contact you soon.</div>
+                <div className="success-message">✅ Message sent! Pandit Vishnu Tiwari will contact you soon.</div>
               )}
               {submitStatus === 'error' && (
-                <div className="error-message">❌ Failed. Please call +91 96940 84710</div>
+                <div className="error-message">❌ Failed to send. Please call directly at +91 96940 84710</div>
               )}
-              
+
               <button type="submit" className="submit-btn" disabled={isSubmitting}>
                 {isSubmitting ? 'Sending...' : 'Send Message'}
               </button>

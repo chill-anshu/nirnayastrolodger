@@ -19,13 +19,26 @@ function Vastu() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    // Create complete message with all details
+    let fullMessage = `Consultation Type: ${formData.consultationType}\n`;
+
+    if (formData.consultationType === 'homevisit') {
+      fullMessage += `Address: ${formData.address}\n`;
+    }
+    
+    fullMessage += `Property Type: ${formData.propertyType}\n`;
+    fullMessage += `Property Facing: ${formData.facing || 'Not specified'}\n`;
+    fullMessage += `\nConcerns/Message: ${formData.message || 'No specific concerns mentioned'}`;
+    
+    formRef.current.message.value = fullMessage;
+
     try {
       await emailjs.sendForm(
-  'service_8uy6x9s',
-  'template_okdfo1s',  // ← Use working template
-  formRef.current,
-  'SU7KtqdgAhbS4lCMH'
-);
+        'service_8uy6x9s',
+        'template_740y2ug',
+        formRef.current,
+        'SU7KtqdgAhbS4lCMH'
+      );
       setSubmitStatus('success');
       formRef.current.reset();
       setFormData({ from_name: '', from_phone: '', from_email: '', consultationType: 'online', address: '', propertyType: 'home', facing: '', message: '' });
@@ -96,6 +109,7 @@ function Vastu() {
           
           <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
             <input type="hidden" name="service_type" value="Vastu Consultation" />
+            <input type="hidden" name="message" />
             
             <div className="form-row">
               <div className="form-group">

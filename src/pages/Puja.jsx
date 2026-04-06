@@ -32,13 +32,22 @@ function Puja() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    const fullMessage = `Puja Type: ${formData.pujaType}
+Location: ${formData.location}
+Address: ${formData.address}
+Preferred Date: ${formData.preferredDate}
+Materials: ${formData.materials}
+Special Instructions: ${formData.message}`;
+    
+    formRef.current.message.value = fullMessage;
+
     try {
       await emailjs.sendForm(
-  'service_8uy6x9s',
-  'template_okdfo1s',  // ← Use working template
-  formRef.current,
-  'SU7KtqdgAhbS4lCMH'
-);
+        'service_8uy6x9s',
+        'template_740y2ug',
+        formRef.current,
+        'SU7KtqdgAhbS4lCMH'
+      );
       setSubmitStatus('success');
       formRef.current.reset();
       setFormData({ from_name: '', from_phone: '', from_email: '', pujaType: '', location: 'home', address: '', preferredDate: '', materials: 'client', message: '' });
@@ -88,6 +97,7 @@ function Puja() {
           
           <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
             <input type="hidden" name="service_type" value="Puja Booking" />
+            <input type="hidden" name="message" />
             
             <div className="form-row">
               <div className="form-group">

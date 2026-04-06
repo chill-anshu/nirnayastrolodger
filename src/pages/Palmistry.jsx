@@ -19,13 +19,16 @@ function Palmistry() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    const fullMessage = `Question: ${formData.question}`;
+    formRef.current.message.value = fullMessage;
+
     try {
       await emailjs.sendForm(
-  'service_8uy6x9s',
-  'template_okdfo1s',  // ← Use working template
-  formRef.current,
-  'SU7KtqdgAhbS4lCMH'
-);
+        'service_8uy6x9s',
+        'template_740y2ug',
+        formRef.current,
+        'SU7KtqdgAhbS4lCMH'
+      );
       setSubmitStatus('success');
       formRef.current.reset();
       setFormData({ from_name: '', from_phone: '', from_email: '', question: '' });
@@ -116,6 +119,7 @@ function Palmistry() {
           
           <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
             <input type="hidden" name="service_type" value="Palmistry Reading" />
+            <input type="hidden" name="message" />
             
             <div className="form-row">
               <div className="form-group">

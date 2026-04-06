@@ -27,13 +27,21 @@ function Kundli() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    const fullMessage = `Date of Birth: ${formData.dob}
+Time of Birth: ${formData.tob}
+Place of Birth: ${formData.pob}
+Report Type: ${formData.reportType}
+Delivery: 5 days (online) | 7 days (offline)`;
+    
+    formRef.current.message.value = fullMessage;
+
     try {
-     await emailjs.sendForm(
-  'service_8uy6x9s',
-  'template_okdfo1s',  // ← Use working template
-  formRef.current,
-  'SU7KtqdgAhbS4lCMH'
-);
+      await emailjs.sendForm(
+        'service_8uy6x9s',
+        'template_740y2ug',
+        formRef.current,
+        'SU7KtqdgAhbS4lCMH'
+      );
       setSubmitStatus('success');
       formRef.current.reset();
       setFormData({ from_name: '', from_phone: '', from_email: '', dob: '', tob: '', pob: '', reportType: 'basic' });
@@ -94,6 +102,7 @@ function Kundli() {
           
           <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
             <input type="hidden" name="service_type" value="Kundli Report" />
+            <input type="hidden" name="message" />
             
             <div className="form-row">
               <div className="form-group">

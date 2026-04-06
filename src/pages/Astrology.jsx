@@ -19,18 +19,23 @@ function Astrology() {
     setIsSubmitting(true);
     setSubmitStatus(null);
 
+    const fullMessage = `Date of Birth: ${formData.dob}
+Time of Birth: ${formData.tob}
+Place of Birth: ${formData.pob}
+Question: ${formData.question}`;
+    
+    formRef.current.message.value = fullMessage;
+
     try {
       await emailjs.sendForm(
-  'service_8uy6x9s',
-  'template_okdfo1s',  // ← Use working template
-  formRef.current,
-  'SU7KtqdgAhbS4lCMH'
-);
+        'service_8uy6x9s',
+        'template_740y2ug',
+        formRef.current,
+        'SU7KtqdgAhbS4lCMH'
+      );
       setSubmitStatus('success');
       formRef.current.reset();
-      setFormData({
-        from_name: '', from_phone: '', from_email: '', dob: '', tob: '', pob: '', question: ''
-      });
+      setFormData({ from_name: '', from_phone: '', from_email: '', dob: '', tob: '', pob: '', question: '' });
       setTimeout(() => setSubmitStatus(null), 5000);
     } catch (error) {
       console.error('Failed:', error);
@@ -137,6 +142,7 @@ function Astrology() {
           
           <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
             <input type="hidden" name="service_type" value="Astrology Consultation" />
+            <input type="hidden" name="message" />
             
             <div className="form-row">
               <div className="form-group">
