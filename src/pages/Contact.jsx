@@ -1,19 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import emailjs from '@emailjs/browser';
 import './Contact.css';
 
 function Contact() {
-  const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
+  const formRef = useRef();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Contact Message:', formData);
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 5000);
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      await emailjs.sendForm(
+        'service_8uy6x9s',
+        'template_okdfo1s',  // Your working contact template
+        formRef.current,
+        'SU7KtqdgAhbS4lCMH'
+      );
+      setSubmitStatus('success');
+      formRef.current.reset();
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } catch (error) {
+      console.error('Failed:', error);
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -27,7 +42,6 @@ function Contact() {
 
       <div className="container">
         <div className="contact-wrapper">
-          {/* Contact Info */}
           <div className="contact-info-side">
             <h2>Get in Touch</h2>
             <div className="contact-details">
@@ -42,7 +56,7 @@ function Contact() {
                 <div className="contact-icon">✉️</div>
                 <div>
                   <h3>Email</h3>
-                  <a href="mailto:vishnu.tiwaridsa@gmail.com">vishnu.tiwaridsa@gmail.com</a>
+                  <a href="mailto:panditvishnutiwariastrolodger@gmail.com">panditvishnutiwariastrolodger@gmail.com</a>
                 </div>
               </div>
               <div className="contact-item">
@@ -73,34 +87,38 @@ function Contact() {
             </div>
           </div>
 
-          {/* Contact Form */}
           <div className="contact-form-side">
             <h2>Send a Message</h2>
-            <form onSubmit={handleSubmit} className="contact-form">
+            <form ref={formRef} onSubmit={handleSubmit} className="contact-form">
               <div className="form-group">
                 <label>Your Name *</label>
-                <input type="text" name="name" onChange={handleChange} required />
+                <input type="text" name="from_name" required />
               </div>
               <div className="form-group">
                 <label>Phone Number *</label>
-                <input type="tel" name="phone" onChange={handleChange} required />
+                <input type="tel" name="from_phone" required />
               </div>
               <div className="form-group">
                 <label>Email Address</label>
-                <input type="email" name="email" onChange={handleChange} />
+                <input type="email" name="from_email" />
               </div>
               <div className="form-group">
                 <label>Your Message *</label>
-                <textarea name="message" rows="5" onChange={handleChange} placeholder="Please describe your inquiry or concern..." required></textarea>
+                <textarea name="message" rows="5" required></textarea>
               </div>
-              <button type="submit" className="submit-btn">Send Message</button>
+              
+              {submitStatus === 'success' && (
+                <div className="success-message">✅ Message sent! Pandit Ji will contact you soon.</div>
+              )}
+              {submitStatus === 'error' && (
+                <div className="error-message">❌ Failed. Please call +91 96940 84710</div>
+              )}
+              
+              <button type="submit" className="submit-btn" disabled={isSubmitting}>
+                {isSubmitting ? 'Sending...' : 'Send Message'}
+              </button>
             </form>
-            <p className="response-note">Pandit Ji will respond to your message within 24 hours</p>
-            {submitted && (
-              <div className="success-message">
-                ✅ Message sent! Pandit Vishnu Tiwari will contact you soon.
-              </div>
-            )}
+            <p className="response-note">Pandit Ji will respond within 24 hours</p>
           </div>
         </div>
       </div>

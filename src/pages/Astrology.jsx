@@ -1,22 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import emailjs from '@emailjs/browser';
 import './Astrology.css';
 
 function Astrology() {
+  const formRef = useRef();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
   const [formData, setFormData] = useState({
-    name: '', phone: '', email: '', dob: '', tob: '', pob: '', question: ''
+    from_name: '', from_phone: '', from_email: '', dob: '', tob: '', pob: '', question: ''
   });
-  const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Astrology Consultation Request:', formData);
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 5000);
-    setFormData({ name: '', phone: '', email: '', dob: '', tob: '', pob: '', question: '' });
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      await emailjs.sendForm(
+  'service_8uy6x9s',
+  'template_okdfo1s',  // ← Use working template
+  formRef.current,
+  'SU7KtqdgAhbS4lCMH'
+);
+      setSubmitStatus('success');
+      formRef.current.reset();
+      setFormData({
+        from_name: '', from_phone: '', from_email: '', dob: '', tob: '', pob: '', question: ''
+      });
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } catch (error) {
+      console.error('Failed:', error);
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -29,7 +51,6 @@ function Astrology() {
       </div>
 
       <div className="container">
-        {/* Benefits Section */}
         <div className="benefits-section">
           <h2>Why Choose Astrology Consultation?</h2>
           <div className="benefits-grid">
@@ -56,7 +77,6 @@ function Astrology() {
           </div>
         </div>
 
-        {/* How It Works */}
         <div className="how-it-works">
           <h2>How It Works</h2>
           <div className="steps">
@@ -83,7 +103,6 @@ function Astrology() {
           </div>
         </div>
 
-        {/* Consultation Options */}
         <div className="options-section">
           <h2>Consultation Options</h2>
           <div className="options-grid">
@@ -110,29 +129,30 @@ function Astrology() {
           </div>
         </div>
 
-        {/* Booking Form */}
         <div className="booking-section">
           <h2>Book Your Astrology Consultation</h2>
           <div className="info-note">
             <p>📌 <strong>Note:</strong> Price will be discussed after booking. Pandit Ji will call you within 24 hours to confirm your appointment.</p>
           </div>
           
-          <form onSubmit={handleSubmit} className="professional-form">
+          <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
+            <input type="hidden" name="service_type" value="Astrology Consultation" />
+            
             <div className="form-row">
               <div className="form-group">
                 <label>Full Name *</label>
-                <input type="text" name="name" value={formData.name} onChange={handleChange} required />
+                <input type="text" name="from_name" value={formData.from_name} onChange={handleChange} required />
               </div>
               <div className="form-group">
                 <label>Phone Number *</label>
-                <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required />
+                <input type="tel" name="from_phone" value={formData.from_phone} onChange={handleChange} required />
               </div>
             </div>
 
             <div className="form-row">
               <div className="form-group">
                 <label>Email Address</label>
-                <input type="email" name="email" value={formData.email} onChange={handleChange} />
+                <input type="email" name="from_email" value={formData.from_email} onChange={handleChange} />
               </div>
               <div className="form-group">
                 <label>Date of Birth *</label>
@@ -144,7 +164,7 @@ function Astrology() {
               <div className="form-group">
                 <label>Time of Birth *</label>
                 <input type="time" name="tob" value={formData.tob} onChange={handleChange} required />
-                <small>If exact time unknown, mention approximate</small>
+                <small>If exact time unknown, please mention approximate</small>
               </div>
               <div className="form-group">
                 <label>Place of Birth *</label>
@@ -157,17 +177,19 @@ function Astrology() {
               <textarea name="question" rows="4" value={formData.question} onChange={handleChange} placeholder="Please describe what you'd like to discuss..."></textarea>
             </div>
 
-            <button type="submit" className="submit-btn">Request Consultation</button>
-          </form>
+            {submitStatus === 'success' && (
+              <div className="success-message">✅ Request sent! Pandit Vishnu Tiwari will call you within 24 hours.</div>
+            )}
+            {submitStatus === 'error' && (
+              <div className="error-message">❌ Failed to send. Please call directly at +91 96940 84710</div>
+            )}
 
-          {submitted && (
-            <div className="success-message">
-              ✅ Thank you! Pandit Vishnu Tiwari will contact you within 24 hours to discuss your astrology consultation.
-            </div>
-          )}
+            <button type="submit" className="submit-btn" disabled={isSubmitting}>
+              {isSubmitting ? 'Sending...' : 'Request Consultation'}
+            </button>
+          </form>
         </div>
 
-        {/* FAQ Section */}
         <div className="faq-section">
           <h2>Frequently Asked Questions</h2>
           <div className="faq-grid">

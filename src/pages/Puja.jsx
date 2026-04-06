@@ -1,27 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import emailjs from '@emailjs/browser';
 import './Puja.css';
 
 const pujasList = [
-  "Satyanarayan Puja", "Ganesh Puja", "Lakshmi Puja", "Navgrah Shanti Puja",
-  "Rudrabhishek", "Maha Mrityunjay Puja", "Vastu Shanti Puja", "Griha Pravesh Puja",
-  "Durga Saptashati Path", "Shiv Mahapuran Path", "Ramcharitmanas Path", "Sunderkand Path"
+  { name: "Satyanarayan Puja", duration: "2-3 hours", benefits: "Prosperity, peace, and happiness" },
+  { name: "Ganesh Puja", duration: "1-2 hours", benefits: "Removes obstacles, new beginnings" },
+  { name: "Lakshmi Puja", duration: "2 hours", benefits: "Wealth, prosperity, and abundance" },
+  { name: "Navgrah Shanti Puja", duration: "3-4 hours", benefits: "Pacifies all 9 planets" },
+  { name: "Rudrabhishek", duration: "2-3 hours", benefits: "Lord Shiva blessings, removes negativity" },
+  { name: "Maha Mrityunjay Puja", duration: "2 hours", benefits: "Health, longevity, protection" },
+  { name: "Vastu Shanti Puja", duration: "3 hours", benefits: "Harmony in home/office" },
+  { name: "Griha Pravesh Puja", duration: "2 hours", benefits: "Blessings for new home" },
+  { name: "Durga Saptashati Path", duration: "3-4 hours", benefits: "Protection, courage, success" },
+  { name: "Shiv Mahapuran Path", duration: "5-6 hours", benefits: "Spiritual growth, peace" }
 ];
 
 function Puja() {
+  const formRef = useRef();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
   const [formData, setFormData] = useState({
-    name: '', phone: '', email: '', pujaType: '', location: 'home', address: '', preferredDate: '', materials: 'client', message: ''
+    from_name: '', from_phone: '', from_email: '', pujaType: '', location: 'home', address: '', preferredDate: '', materials: 'client', message: ''
   });
-  const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Puja Booking Request:', formData);
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 5000);
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      await emailjs.sendForm(
+  'service_8uy6x9s',
+  'template_okdfo1s',  // ← Use working template
+  formRef.current,
+  'SU7KtqdgAhbS4lCMH'
+);
+      setSubmitStatus('success');
+      formRef.current.reset();
+      setFormData({ from_name: '', from_phone: '', from_email: '', pujaType: '', location: 'home', address: '', preferredDate: '', materials: 'client', message: '' });
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } catch (error) {
+      console.error('Failed:', error);
+      setSubmitStatus('error');
+      setTimeout(() => setSubmitStatus(null), 5000);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -34,45 +62,55 @@ function Puja() {
       </div>
 
       <div className="container">
-        {/* Pujas List */}
         <div className="pujas-section">
           <h2>Pujas We Perform</h2>
           <div className="pujas-grid">
-            {pujasList.map((puja, index) => (
-              <div key={index} className="puja-card">
+            {pujasList.map((puja, idx) => (
+              <div key={idx} className="puja-card">
                 <span className="puja-icon">🪔</span>
-                <span className="puja-name">{puja}</span>
+                <div className="puja-info">
+                  <span className="puja-name">{puja.name}</span>
+                  <span className="puja-duration">{puja.duration}</span>
+                  <span className="puja-benefits">{puja.benefits}</span>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Booking Form */}
         <div className="booking-section">
           <h2>Book Your Puja</h2>
           <div className="info-note">
             <p>📌 <strong>Important:</strong> Price does NOT include puja materials. Materials can be arranged by client or by Pandit Ji (extra cost).</p>
             <p>📍 <strong>Location:</strong> Available at Home or Temple</p>
+            <p>📞 <strong>Confirmation:</strong> Pandit Ji will call within 24 hours to confirm date and discuss details</p>
           </div>
           
-          <form onSubmit={handleSubmit} className="professional-form">
+          <form ref={formRef} onSubmit={handleSubmit} className="professional-form">
+            <input type="hidden" name="service_type" value="Puja Booking" />
+            
             <div className="form-row">
               <div className="form-group">
                 <label>Full Name *</label>
-                <input type="text" name="name" onChange={handleChange} required />
+                <input type="text" name="from_name" value={formData.from_name} onChange={handleChange} required />
               </div>
               <div className="form-group">
                 <label>Phone Number *</label>
-                <input type="tel" name="phone" onChange={handleChange} required />
+                <input type="tel" name="from_phone" value={formData.from_phone} onChange={handleChange} required />
               </div>
             </div>
 
             <div className="form-group">
+              <label>Email Address</label>
+              <input type="email" name="from_email" value={formData.from_email} onChange={handleChange} />
+            </div>
+
+            <div className="form-group">
               <label>Type of Puja *</label>
-              <select name="pujaType" onChange={handleChange} required>
+              <select name="pujaType" value={formData.pujaType} onChange={handleChange} required>
                 <option value="">Select Puja</option>
-                {pujasList.map((puja, index) => (
-                  <option key={index} value={puja}>{puja}</option>
+                {pujasList.map((puja, idx) => (
+                  <option key={idx} value={puja.name}>{puja.name}</option>
                 ))}
               </select>
             </div>
@@ -80,50 +118,50 @@ function Puja() {
             <div className="form-row">
               <div className="form-group">
                 <label>Puja Location *</label>
-                <select name="location" onChange={handleChange}>
+                <select name="location" value={formData.location} onChange={handleChange} required>
                   <option value="home">At Home</option>
                   <option value="temple">At Temple</option>
                 </select>
               </div>
               <div className="form-group">
                 <label>Preferred Date *</label>
-                <input type="date" name="preferredDate" onChange={handleChange} required />
+                <input type="date" name="preferredDate" value={formData.preferredDate} onChange={handleChange} required />
               </div>
             </div>
 
             {formData.location === 'home' && (
               <div className="form-group">
                 <label>Complete Address *</label>
-                <textarea name="address" rows="3" onChange={handleChange} placeholder="Full address with landmark" required></textarea>
+                <textarea name="address" rows="3" value={formData.address} onChange={handleChange} placeholder="Full address with landmark" required></textarea>
               </div>
             )}
 
-            <div className="form-row">
-              <div className="form-group">
-                <label>Puja Materials *</label>
-                <select name="materials" onChange={handleChange}>
-                  <option value="client">Client will arrange materials</option>
-                  <option value="pandit">Pandit Ji will arrange (extra cost)</option>
-                </select>
-              </div>
+            <div className="form-group">
+              <label>Puja Materials *</label>
+              <select name="materials" value={formData.materials} onChange={handleChange} required>
+                <option value="client">Client will arrange materials</option>
+                <option value="pandit">Pandit Ji will arrange (extra cost)</option>
+              </select>
             </div>
 
             <div className="form-group">
-              <label>Special Instructions</label>
-              <textarea name="message" rows="3" onChange={handleChange} placeholder="Any specific rituals, number of people, etc."></textarea>
+              <label>Special Instructions (Optional)</label>
+              <textarea name="message" rows="3" value={formData.message} onChange={handleChange} placeholder="Any specific rituals, number of people, etc."></textarea>
             </div>
 
-            <button type="submit" className="submit-btn">Book Puja</button>
+            {submitStatus === 'success' && (
+              <div className="success-message">✅ Your puja booking request has been submitted! Pandit Vishnu Tiwari will call you within 24 hours to confirm date and discuss details.</div>
+            )}
+            {submitStatus === 'error' && (
+              <div className="error-message">❌ Failed to send. Please call directly at +91 96940 84710</div>
+            )}
+
+            <button type="submit" className="submit-btn" disabled={isSubmitting}>
+              {isSubmitting ? 'Sending...' : 'Book Puja'}
+            </button>
           </form>
-
-          {submitted && (
-            <div className="success-message">
-              ✅ Your puja booking request has been submitted! Pandit Vishnu Tiwari will call you within 24 hours to confirm date and discuss details.
-            </div>
-          )}
         </div>
 
-        {/* Why Choose Us */}
         <div className="why-pandit">
           <h2>Why Choose Pandit Vishnu Tiwari for Puja?</h2>
           <div className="why-grid">

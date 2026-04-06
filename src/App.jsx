@@ -10,6 +10,7 @@ import Kundli from './pages/Kundli';
 import Vastu from './pages/Vastu';
 import Puja from './pages/Puja';
 import Contact from './pages/Contact';
+import TestForm from './pages/TestForm';
 
 function App() {
     return (
@@ -25,6 +26,7 @@ function App() {
                     <Route path="/vastu" element={<Vastu />} />
                     <Route path="/puja" element={<Puja />} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/test" element={<TestForm />} />
                 </Routes>
             </main>
             <Footer />
